@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Word Imposter Game</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: #1c1c1c;
+      color: white;
+      margin: 50px;
+    }
+    input, button {
+      padding: 10px;
+      margin: 5px;
+      font-size: 16px;
+    }
+    .hidden { display: none; }
+    #wordDisplay {
+      margin-top: 20px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .category {
+      font-size: 14px;
+      color: #aaa;
+      margin-bottom: 5px;
+    }
+    .imposterReveal {
+      margin-top: 20px;
+      font-size: 20px;
+      color: #ff5555;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Word Imposter Game</h1>
+
+<div id="setup">
+  <input type="number" id="playerCount" placeholder="Number of players" min="3">
+  <button onclick="createNameInputs()">Next</button>
+  <div id="nameInputs"></div>
+  <button onclick="startGame()" id="startBtn" class="hidden">Start Game</button>
+</div>
+
+<div id="game" class="hidden">
+  <h2 id="playerTurn"></h2>
+  <button onclick="showWord()" id="revealBtn">Reveal Role</button>
+  <div id="wordDisplay"></div>
+  <button onclick="nextPlayer()" id="nextBtn" class="hidden">Next Player</button>
+  <button onclick="showImposter()" id="showImposterBtn" class="hidden">Show Imposter</button>
+  <button onclick="newRound()" id="newRoundBtn" class="hidden">New Round</button>
+</div>
+
+<script>
+  // Word categories
+  let categories = {
+    MA: ["Mrs Lowery", "Coach Gill", "Coach Faught", "Chef Bob", "BaseBall Boys"],
+    VideoGames: ["Fortnite", "AmongUS", "TF2", "OverWatch", "Roblox"],
+    Youtubers: ["Markiplier", "DanTDM", "Jacksepticeye", "PEWDIEPIE", "ssundee"],
+    SMPL: ["Will", "Alex", "Luke", "Tanner", "Armaan", "Bryson","Jacob"]
+  };
+  let categoryNames = Object.keys(categories);
+
+  let playerNames = [];
+  let players = 0;
+  let currentPlayer = 0;
+  let imposterIndex = 0;
+  let normalWord = "";
+  let currentCategory = "";
+
+  // Create input fields for player names
+  function createNameInputs() {
+    players = parseInt(document.getElementById("playerCount").value);
+    if (players < 3) {
+      alert("Need at least 3 players!");
+      return;
+    }
+
+    let container = document.getElementById("nameInputs");
+    container.innerHTML = "";
+    if (playerNames.length === 0) {
+      for (let i = 0; i < players; i++) {
+        let input = document.createElement("input");
+        input.type = "text";
+        input.placeholder = "Player " + (i+1) + " name";
+        input.id = "player" + i;
+        container.appendChild(input);
+        container.appendChild(document.createElement("br"));
+      }
+    }
+    document.getElementById("startBtn").classList.remove("hidden");
+  }
+
+  // Start the game
+  function startGame() {
+    if (playerNames.length === 0) {
+      playerNames = [];
+      for (let i = 0; i < players; i++) {
+        let input = document.getElementById("player" + i);
+        let name = input.value.trim();
+        if (name === "") name = "Player " + (i+1);
+        playerNames.push(name);
+      }
+    }
+
+    newRound();
+  }
+
+  // Show role to current player
+  function showWord() {
+    let display = document.getElementById("wordDisplay");
+    display.innerHTML = "";
+
+    if (currentPlayer === imposterIndex) {
+      display.innerHTML = `<div class="category">Category: ${currentCategory}</div> You are the IMPOSTER!`;
+    } else {
+      display.innerHTML = `<div class="category">${currentCategory}</div> ${normalWord}`;
+    }
+
+    document.getElementById("nextBtn").classList.remove("hidden");
+    document.getElementById("revealBtn").classList.add("hidden"); // hide after revealing
+  }
+
+  // Move to next player or end round
+  function nextPlayer() {
+    document.getElementById("wordDisplay").innerHTML = "";
+    document.getElementById("nextBtn").classList.add("hidden");
+
+    currentPlayer++;
+
+    if (currentPlayer >= players) {
+      document.getElementById("playerTurn").innerText =
+        "All players have seen their roles! Click below to see who was the imposter.";
+      document.getElementById("showImposterBtn").classList.remove("hidden");
+      document.getElementById("revealBtn").classList.add("hidden"); // hide Reveal button
+    } else {
+      document.getElementById("playerTurn").innerText =
+        playerNames[currentPlayer] + ", click to reveal your role";
+      document.getElementById("revealBtn").classList.remove("hidden"); // show Reveal button for next player
+    }
+  }
+
+  // Show imposter at end
+  function showImposter() {
+    document.getElementById("wordDisplay").innerHTML =
+      `<div class="imposterReveal">The Imposter was: ${playerNames[imposterIndex]}</div>`;
+    document.getElementById("showImposterBtn").classList.add("hidden");
+    document.getElementById("newRoundBtn").classList.remove("hidden");
+  }
+
+  // Start a new round
+  function newRound() {
+    currentCategory = categoryNames[Math.floor(Math.random() * categoryNames.length)];
+    let wordList = categories[currentCategory];
+
+    normalWord = wordList[Math.floor(Math.random() * wordList.length)];
+
+    imposterIndex = Math.floor(Math.random() * players);
+
+    currentPlayer = 0;
+    document.getElementById("playerTurn").innerText =
+      playerNames[currentPlayer] + ", click to reveal your role";
+    document.getElementById("wordDisplay").innerHTML = "";
+    document.getElementById("nextBtn").classList.add("hidden");
+    document.getElementById("showImposterBtn").classList.add("hidden");
+    document.getElementById("newRoundBtn").classList.add("hidden");
+    document.getElementById("revealBtn").classList.remove("hidden"); // show Reveal Role button
+
+    document.getElementById("setup").classList.add("hidden");
+    document.getElementById("game").classList.remove("hidden");
+  }
+</script>
+
+</body>
+</html>
